@@ -126,3 +126,83 @@ Land a language by pull request. Then try it once *badly*: push a branch with a
 broken `greetings.json`, watch the test fail, and fix it with a second commit on
 the same branch. Notice that the pull request updated rather than needing to be
 reopened.
+
+---
+
+## The build
+
+There is a CI job in `.github/workflows/ci.yml`. It installs Python, checks
+that `greetings.json` parses, runs the tests, and runs the program once.
+
+Read its trigger, and compare it with the one in the other lesson:
+
+```yaml
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+```
+
+It runs **on the pull request** — on the result of merging your branch, before
+that merge is real. By the time anyone is deciding whether to merge, a neutral
+machine has already tried it.
+
+That is the whole argument for this flow. Not ceremony, not politeness: a
+place for the answer to arrive before the damage.
+
+### Exercise: read a red build
+
+There is an open pull request on this repository, **"Add Italian greeting"**,
+and it is failing on purpose.
+
+```bash
+gh pr list
+gh pr checks 1              # use the number gh pr list shows you
+gh pr view 1 --web
+```
+
+The red X is on the pull request, not on `main`. `main` is fine and has been
+fine the whole time.
+
+Find out why it failed without guessing:
+
+```bash
+gh run list --branch add-italian --limit 1
+gh run view --log-failed
+```
+
+The test says exactly what is wrong. Read the message rather than the traceback.
+
+### Exercise: fix it
+
+Take the branch over, fix it, and watch the pull request change its mind:
+
+```bash
+git fetch origin
+git switch add-italian       # tracks origin/add-italian
+# fix greetings.json
+python3 test_greet.py        # green locally first
+git commit -am "Say the person's name in the Italian greeting"
+git push
+```
+
+Refresh the pull request. Same pull request, one more commit, now green. You
+did not open a second one, and the review conversation is still attached.
+
+Then merge it:
+
+```bash
+gh pr merge --squash --delete-branch
+```
+
+### Making the red X actually stop you
+
+Right now the failing check is *advice*: the merge button still works. In a
+company it would not, because `main` would have a branch protection rule
+requiring this check to pass. Settings -> Branches -> Add rule -> *Require
+status checks to pass before merging*, and pick `Tests`.
+
+Turn it on and try to merge the broken pull request again. Being refused by the
+server is a different feeling from being told off by a colleague, and it is the
+feeling every corporate repository you will ever touch is built around.
