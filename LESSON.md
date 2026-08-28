@@ -7,6 +7,20 @@ with a place to discuss it first.
 This is the flow for anything where a second pair of eyes matters — which is
 most things, once more than one person is involved.
 
+## Before your first commit anywhere
+
+Git will not guess who you are, and if it does guess it guesses from the
+machine — which is how commits end up authored by `ec2-user@ip-10-0-1-106`.
+Once per machine:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+Use the address on your GitHub account, or the `@users.noreply.github.com` one
+GitHub gives you, otherwise your commits will not be linked to your profile.
+
 ## Route A — you have push access
 
 ```bash
